@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPath — Smart Course Prerequisite Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="icon-ring"><i class="ti ti-road-sign"></i></div>
+        <h1>CampusPath</h1>
+        <p>Smart Course Prerequisite Planner</p>
+      </div>
+      <div class="tab-toggle">
+        <button class="active" onclick="setAuthTab('login')">Sign In</button>
+        <button onclick="setAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label">Student ID</label>
+          <input type="text" id="login-id" placeholder="e.g. STU2024001" value="STU2024001" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-pw" placeholder="••••••••" value="pass123" />
+        </div>
+        <button class="btn primary" style="width:100%;justify-content:center;padding:11px" onclick="doLogin()">
+          <i class="ti ti-login"></i> Sign In
+        </button>
+        <div id="login-err" style="margin-top:10px"></div>
+        <div class="divider">demo accounts</div>
+        <div class="demo-accounts">
+          STU2024001 / pass123<br />STU2024002 / pass456<br />STU2024003 / pass789
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Student ID</label>
+          <input type="text" id="reg-id" placeholder="e.g. STU2024010" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="reg-pw" placeholder="Choose a password" />
+        </div>
+        <button class="btn primary" style="width:100%;justify-content:center;padding:11px" onclick="doRegister()">
+          <i class="ti ti-user-plus"></i> Create Account
+        </button>
+        <div id="reg-err" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="main-layout" style="display:none">
+    <div id="topbar">
+      <div class="logo"><i class="ti ti-road-sign"></i> CampusPath</div>
+      <div id="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+        <button class="nav-tab" onclick="switchTab('courses')"><i class="ti ti-books"></i> Courses</button>
+        <button class="nav-tab" onclick="switchTab('planner')"><i class="ti ti-calendar-event"></i> Planner</button>
+        <button class="nav-tab" onclick="switchTab('graph')"><i class="ti ti-chart-dots"></i> Graph</button>
+        <button class="nav-tab" onclick="switchTab('concurrency')"><i class="ti ti-cpu"></i> Concurrency</button>
+        <button class="nav-tab" onclick="switchTab('admin')"><i class="ti ti-settings"></i> Admin</button>
+      </div>
+      <div class="spacer"></div>
+      <div id="user-badge">
+        <div class="avatar" id="top-avatar">?</div>
+        <span id="top-name">Student</span>
+        <button class="btn sm" onclick="doLogout()"><i class="ti ti-logout"></i></button>
+      </div>
+    </div>
+
+    <div id="content-area">
+
+      <!-- DASHBOARD TAB -->
+      <div class="tab-panel active" id="tab-dashboard">
+        <h2 class="page-title">Welcome back, <span id="welcome-name">Student</span> 👋</h2>
+        <div class="grid-3" id="stats-row" style="margin-bottom:1.25rem"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><i class="ti ti-chart-bar"></i> Progress Overview</div>
+            <div id="progress-bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="ti ti-bell-ringing"></i> Notifications</div>
+            <div id="notif-area" class="notif-list"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-calendar-bolt"></i> Upcoming Semester Preview</div>
+          <div id="upcoming-sem"></div>
+        </div>
+      </div>
+
+      <!-- COURSES TAB -->
+      <div class="tab-panel" id="tab-courses">
+        <div class="tab-header">
+          <h2 class="page-title" style="margin:0">All Courses</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="search-box" placeholder="Search courses…" style="width:200px" oninput="renderCourses()" />
+            <select id="filter-diff" onchange="renderCourses()" style="width:130px">
+              <option value="">All levels</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div id="courses-table"></div>
+      </div>
+
+      <!-- PLANNER TAB -->
+      <div class="tab-panel" id="tab-planner">
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="ti ti-check-list"></i> My Completed Courses</div>
+              <p class="hint">Click a course to toggle it as completed:</p>
+              <div id="completed-chips"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><i class="ti ti-star"></i> Currently Enrolled</div>
+              <div id="current-chips"></div>
+              <p class="hint" style="margin-top:10px">Click any available course to enroll (prereqs must be met)</p>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="ti ti-route"></i> Personalised Roadmap</div>
+              <button class="btn primary" style="margin-bottom:1rem" onclick="generatePlan()">
+                <i class="ti ti-player-play"></i> Generate My Plan
+              </button>
+              <div id="plan-output"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRAPH TAB -->
+      <div class="tab-panel" id="tab-graph">
+        <div class="card" style="padding:1rem">
+          <div class="card-title"><i class="ti ti-vector"></i> Prerequisite Dependency Graph</div>
+          <div id="graph-btn-group" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+            <button class="btn sm" id="gbtn-all"       onclick="drawGraph('all')">All Courses</button>
+            <button class="btn sm" id="gbtn-remaining" onclick="drawGraph('remaining')">My Remaining</button>
+            <button class="btn sm" id="gbtn-completed" onclick="drawGraph('completed')">Completed Path</button>
+            <button class="btn sm success" onclick="runDFS()"><i class="ti ti-player-play"></i> Animate DFS</button>
+            <label style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)">
+              <input type="checkbox" id="anim-toggle" checked style="width:auto" />
+              Animated nodes
+            </label>
+          </div>
+          <canvas id="graph-canvas"></canvas>
+          <div id="graph-legend">
+            <span><span class="legend-dot" style="background:#6C63FF"></span>Remaining</span>
+            <span><span class="legend-dot" style="background:#10B981"></span>Completed</span>
+            <span><span class="legend-dot" style="background:#F59E0B"></span>Current</span>
+            <span><span class="legend-dot" style="background:#EF4444"></span>Cycle Detected</span>
+          </div>
+        </div>
+        <div class="card" id="dfs-log" style="display:none">
+          <div class="card-title"><i class="ti ti-terminal"></i> Topological Sort Log (DFS — Decrease &amp; Conquer)</div>
+          <div id="dfs-output"></div>
+        </div>
+      </div>
+
+      <!-- CONCURRENCY TAB -->
+      <div class="tab-panel" id="tab-concurrency">
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="ti ti-alert-triangle"></i> Race Condition Demo</div>
+              <p class="hint">Without synchronization, multiple students corrupt seat counts.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center">
+                <label class="form-label" style="margin:0;white-space:nowrap">Students:</label>
+                <input type="number" id="num-students" value="10" min="2" max="50" style="width:70px" />
+                <button class="btn danger" onclick="runRace()"><i class="ti ti-player-play"></i> Run Race</button>
+                <button class="btn success" onclick="runSafe()"><i class="ti ti-lock"></i> Run Safe</button>
+              </div>
+              <div id="conc-status"></div>
+              <div id="thread-viz"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><i class="ti ti-armchair"></i> Live Seat Counter</div>
+              <div class="waitlist-course-select">
+                <label class="form-label" style="margin:0">Course:</label>
+                <select id="seat-course-select" onchange="renderSeats()" style="flex:1;max-width:260px"></select>
+              </div>
+              <div id="seat-display"></div>
+            </div>
+          </div>
+          <div>
+            <!--<div class="card">
+              <div class="card-title"><i class="ti ti-skull"></i> Deadlock Simulation</div>
+              <p class="hint">Two students try to lock two resources in opposite order.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn danger"  onclick="simulateDeadlock()"><i class="ti ti-player-play"></i> Simulate Deadlock</button>
+                <button class="btn success" onclick="resolveDeadlock()"><i class="ti ti-shield-check"></i> Resolve</button>
+              </div>
+              <div id="deadlock-viz" style="margin-top:1rem"></div>
+            </div>-->
+            <div class="card">
+              <div class="card-title"><i class="ti ti-list-numbers"></i> Waitlist System</div>
+              <div class="waitlist-course-select">
+                <label class="form-label" style="margin:0">Course:</label>
+                <select id="waitlist-course-select" onchange="renderWaitlist()" style="flex:1;max-width:260px"></select>
+              </div>
+              <div id="waitlist-display"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB -->
+      <div class="tab-panel" id="tab-admin">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-plus"></i> Add New Course</div>
+          <div class="grid-2">
+            <div>
+              <div class="form-group"><label class="form-label">Course ID</label><input type="text" id="new-id" placeholder="e.g. ML401" /></div>
+              <div class="form-group"><label class="form-label">Course Name</label><input type="text" id="new-name" placeholder="Machine Learning" /></div>
+              <div class="form-group"><label class="form-label">Credits</label><input type="number" id="new-credits" value="3" min="1" max="6" /></div>
+            </div>
+            <div>
+              <div class="form-group"><label class="form-label">Difficulty</label>
+                <select id="new-diff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Prerequisites (comma-separated IDs)</label><input type="text" id="new-prereqs" placeholder="CS201, MATH101" /></div>
+              <div class="form-group"><label class="form-label">Total Seats</label><input type="number" id="new-seats" value="30" min="5" max="100" /></div>
+            </div>
+          </div>
+          <button class="btn primary" onclick="addCourse()"><i class="ti ti-plus"></i> Add Course</button>
+          <div id="add-notif" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-search"></i> Cycle Detection</div>
+          <p class="hint">Scans the entire course graph for circular prerequisite dependencies.</p>
+          <button class="btn" onclick="detectCycles()"><i class="ti ti-reload"></i> Run Cycle Detector</button>
+          <div id="cycle-result" style="margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-database"></i> Course Registry</div>
+          <div id="admin-table"></div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-layout -->
+</div><!-- /app -->
+
+<!-- Scripts loaded in dependency order -->
+<script src="js/data.js"></script>
+<script src="js/algorithms.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/concurrency.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

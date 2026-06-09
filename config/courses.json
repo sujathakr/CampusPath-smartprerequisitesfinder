@@ -1,0 +1,23 @@
+{
+  "courses": [
+    { "id": "MATH101", "name": "Calculus I",                  "credits": 4, "diff": "Easy",   "seats": 40, "enrolled": 12, "prereqs": [] },
+    { "id": "CS101",   "name": "Intro to Programming",        "credits": 3, "diff": "Easy",   "seats": 50, "enrolled": 18, "prereqs": [] },
+    { "id": "MATH201", "name": "Calculus II",                 "credits": 4, "diff": "Medium", "seats": 35, "enrolled": 10, "prereqs": ["MATH101"] },
+    { "id": "CS201",   "name": "Data Structures",             "credits": 4, "diff": "Medium", "seats": 35, "enrolled": 20, "prereqs": ["CS101"] },
+    { "id": "MATH301", "name": "Discrete Mathematics",        "credits": 3, "diff": "Medium", "seats": 30, "enrolled": 15, "prereqs": ["MATH101"] },
+    { "id": "CS301",   "name": "Algorithms",                  "credits": 4, "diff": "Hard",   "seats": 30, "enrolled": 25, "prereqs": ["CS201", "MATH301"] },
+    { "id": "CS302",   "name": "Operating Systems",           "credits": 4, "diff": "Hard",   "seats": 28, "enrolled": 22, "prereqs": ["CS201"] },
+    { "id": "CS303",   "name": "Database Systems",            "credits": 3, "diff": "Medium", "seats": 32, "enrolled": 14, "prereqs": ["CS201"] },
+    { "id": "CS304",   "name": "Computer Networks",           "credits": 3, "diff": "Medium", "seats": 30, "enrolled": 16, "prereqs": ["CS201"] },
+    { "id": "CS401",   "name": "Machine Learning",            "credits": 4, "diff": "Hard",   "seats": 25, "enrolled": 20, "prereqs": ["CS301", "MATH201"] },
+    { "id": "CS402",   "name": "Compiler Design",             "credits": 4, "diff": "Hard",   "seats": 22, "enrolled": 18, "prereqs": ["CS301"] },
+    { "id": "CS403",   "name": "Distributed Systems",         "credits": 3, "diff": "Hard",   "seats": 20, "enrolled": 17, "prereqs": ["CS302", "CS304"] },
+    { "id": "CS404",   "name": "Software Engineering",        "credits": 3, "diff": "Medium", "seats": 35, "enrolled": 12, "prereqs": ["CS303"] },
+    { "id": "CS411",   "name": "Capstone Project",            "credits": 6, "diff": "Hard",   "seats": 15, "enrolled": 10, "prereqs": ["CS401", "CS402", "CS404"] }
+  ],
+  "simulation": {
+    "num_students": 20,
+    "registration_delay_ms": 50,
+    "seats_available": 5
+  }
+}
